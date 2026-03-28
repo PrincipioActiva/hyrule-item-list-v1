@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hyrule Item List ⚔️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       RESET Y BASE
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-primary:    #1A1A2E;
+      --bg-secondary:  #16213E;
+      --bg-card:       #0F3460;
+      --bg-card-hover: #1a4a80;
+
+      --estado-pendiente: #2C3E50;
+      --estado-falta:     #F39C12;
+      --estado-comprado:  #27AE60;
+
+      --accent-gold:  #DAA520;
+      --accent-red:   #C0392B;
+      --accent-blue:  #2980B9;
+
+      --text-primary:   #ECF0F1;
+      --text-secondary: #95A5A6;
+      --text-muted:     #5D6D7E;
+
+      --cat-proteinas:    #C0392B;
+      --cat-hidratos:     #F39C12;
+      --cat-verdura:      #27AE60;
+      --cat-limpieza:     #2980B9;
+      --cat-parafarmacia: #E91E8F;
+      --cat-veterinario:  #8B4513;
+      --cat-otros:        #7F8C8D;
+
+      --border-pixel: 3px solid var(--accent-gold);
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-ui: 'Inter', system-ui, sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       SCROLLBAR RETRO
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 0; }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    #header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-secondary);
+      border-bottom: 3px solid var(--accent-gold);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #header-title {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--accent-gold);
+      line-height: 1.6;
+      text-shadow: 2px 2px 0 #000, 0 0 20px rgba(218,165,32,0.4);
+      letter-spacing: 0;
+    }
+
+    #header-title span {
+      display: block;
+      font-size: 7px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-family: var(--font-pixel);
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      background: var(--bg-card);
+      border: 2px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-size: 18px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.92);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-icon.active {
+      background: var(--accent-gold);
+      color: var(--bg-primary);
+    }
+
+    /* ============================================================
+       BARRA DE STATS
+    ============================================================ */
+    #stats-bar {
+      background: var(--bg-secondary);
+      border-bottom: 2px solid #0F3460;
+      padding: 8px 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 11px;
+      font-family: var(--font-pixel);
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-badge .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .dot-pendiente { background: var(--text-muted); }
+    .dot-falta     { background: var(--estado-falta); }
+    .dot-comprado  { background: var(--estado-comprado); }
+
+    .stat-num {
+      color: var(--text-primary);
+      font-size: 9px;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 8px;
+      display: none;
+    }
+
+    @media (min-width: 400px) {
+      .stat-label { display: inline; }
+    }
+
+    /* ============================================================
+       CONTENIDO PRINCIPAL
+    ============================================================ */
+    #main {
+      padding: 12px 8px 120px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* ============================================================
+       CATEGORIA
+    ============================================================ */
+    .categoria-section {
+      margin-bottom: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.06);
+    }
+
+    .categoria-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      cursor: pointer;
+      user-select: none;
+      gap: 10px;
+    }
+
+    .categoria-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .categoria-icono {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .categoria-nombre {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: #fff;
+      line-height: 1.4;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+    }
+
+    .categoria-contadores {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cat-count {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .cat-count-falta    { color: var(--estado-falta); }
+    .cat-count-comprado { color: var(--estado-comprado); }
+
+    .categoria-chevron {
+      color: rgba(255,255,255,0.6);
+      font-size: 12px;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .categoria-section.collapsed .categoria-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .categoria-lista {
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .categoria-section.collapsed .categoria-lista {
+      max-height: 0 !important;
+    }
+
+    /* ============================================================
+       ITEM DE PRODUCTO
+    ============================================================ */
+    .producto-item {
+      display: flex;
+      align-items: center;
+      padding: 0;
+      background: var(--bg-card);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+      min-height: 52px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .producto-item:active {
+      background: var(--bg-card-hover);
+    }
+
+    /* Franja de color del estado a la izquierda */
+    .estado-franja {
+      width: 5px;
+      align-self: stretch;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .estado-pendiente .estado-franja { background: var(--estado-pendiente); }
+    .estado-falta     .estado-franja { background: var(--estado-falta); }
+    .estado-comprado  .estado-franja { background: var(--estado-comprado); }
+
+    /* Icono de estado */
+    .estado-icono {
+      width: 44px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Nombre del producto */
+    .producto-nombre {
+      flex: 1;
+      padding: 14px 12px 14px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+      transition: color 0.2s, text-decoration 0.2s;
+    }
+
+    .estado-comprado .producto-nombre {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--estado-comprado);
+    }
+
+    .estado-falta .producto-nombre {
+      color: #FFF3CC;
+    }
+
+    /* Fondo sutil por estado */
+    .estado-falta {
+      background: linear-gradient(to right, rgba(243,156,18,0.06) 0%, var(--bg-card) 100%);
+    }
+
+    .estado-comprado {
+      background: linear-gradient(to right, rgba(39,174,96,0.06) 0%, var(--bg-card) 100%);
+    }
+
+    /* Animación al cambiar estado */
+    @keyframes estado-flash {
+      0%   { opacity: 1; }
+      30%  { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    .producto-item.animating {
+      animation: estado-flash 0.2s ease;
+    }
+
+    /* Icono SVG del producto */
+    .prod-icono-wrap {
+      width: 44px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 8px 6px;
+    }
+
+    .prod-icono-wrap svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+      transition: opacity 0.2s;
+    }
+
+    .estado-comprado .prod-icono-wrap svg {
+      opacity: 0.35;
+    }
+
+    /* Icono de estado (emoji pequeño a la derecha) */
+    .estado-icono-mini {
+      font-size: 16px;
+      flex-shrink: 0;
+      padding: 0 10px 0 4px;
+    }
+
+    /* Badge "nuevo" para items añadidos manualmente */
+    .badge-nuevo {
+      font-size: 8px;
+      padding: 2px 5px;
+      background: var(--accent-gold);
+      color: var(--bg-primary);
+      border-radius: 2px;
+      margin-right: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Botón eliminar ítem personalizado */
+    .btn-eliminar-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      padding: 0 12px 0 4px;
+      cursor: pointer;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-eliminar-item:active {
+      color: var(--accent-red);
+    }
+
+    /* ============================================================
+       FOOTER STICKY (RESET + ADD)
+    ============================================================ */
+    #footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--bg-secondary);
+      border-top: 3px solid var(--accent-gold);
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+      max-width: 700px;
+      margin: 0 auto;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 12px 16px;
+      background: var(--accent-gold);
+      color: var(--bg-primary);
+      border: none;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: transform 0.1s, filter 0.1s;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+      filter: brightness(0.9);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px 16px;
+      background: transparent;
+      color: var(--accent-gold);
+      border: 2px solid var(--accent-gold);
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: transform 0.1s, background 0.15s;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+      background: rgba(218,165,32,0.1);
+    }
+
+    /* ============================================================
+       MODAL
+    ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      background: var(--bg-secondary);
+      border: 3px solid var(--accent-gold);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 700px;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.visible .modal-box {
+      transform: translateY(0);
+    }
+
+    .modal-title {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-bottom: 20px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 2px solid rgba(218,165,32,0.4);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .modal-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .modal-select {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 2px solid rgba(218,165,32,0.4);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-buttons .btn-primary,
+    .modal-buttons .btn-secondary {
+      flex: 1;
+      padding: 14px;
+      font-size: 9px;
+    }
+
+    /* ============================================================
+       MODAL DE CONFIRMACIÓN (RESET)
+    ============================================================ */
+    #modal-reset .modal-box {
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .modal-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .modal-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    /* ============================================================
+       ESTADO VACÍO / FILTRO MODO SUPERMERCADO
+    ============================================================ */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-title {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--text-secondary);
+      line-height: 2;
+      margin-bottom: 8px;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       BANNER MODO SUPERMERCADO
+    ============================================================ */
+    #banner-supermercado {
+      background: linear-gradient(135deg, rgba(243,156,18,0.15), rgba(218,165,32,0.08));
+      border: 2px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 0 0 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #banner-supermercado.visible {
+      display: flex;
+    }
+
+    .banner-icon { font-size: 20px; flex-shrink: 0; }
+
+    .banner-text {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      color: var(--accent-gold);
+      line-height: 1.8;
+      flex: 1;
+    }
+
+    /* ============================================================
+       ANIMACIÓN COFRE (RESET CELEBRACIÓN)
+    ============================================================ */
+    @keyframes cofre-pop {
+      0%   { transform: scale(1) rotate(0deg); }
+      20%  { transform: scale(1.3) rotate(-5deg); }
+      40%  { transform: scale(1.5) rotate(5deg); }
+      60%  { transform: scale(1.3) rotate(-3deg); }
+      80%  { transform: scale(1.1) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .animating-cofre {
+      animation: cofre-pop 0.6s ease forwards;
+    }
+
+    /* ============================================================
+       PIXEL DECORATIVO EN HEADER DE CATEGORIA
+    ============================================================ */
+    .pixel-corner {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.3);
+    }
+    .pixel-corner-tl { top: 0; left: 0; }
+    .pixel-corner-tr { top: 0; right: 0; }
+
+    /* ============================================================
+       SWIPE HINT (primera vez)
+    ============================================================ */
+    #swipe-hint {
+      background: rgba(218,165,32,0.1);
+      border: 1px solid rgba(218,165,32,0.3);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #swipe-hint button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
+      margin-left: auto;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (min-width: 500px) {
+      #main { padding: 16px 16px 120px; }
+      .categoria-nombre { font-size: 9px; }
+      #header-title { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header id="header">
+  <div id="header-title">
+    ⚔️ Hyrule Item List
+    <span>🗺️ Lista de la Compra</span>
+  </div>
+  <div class="header-buttons">
+    <button class="btn-icon" id="btn-filtro" title="Modo Supermercado: solo lo que falta" onclick="toggleFiltro()">🛒</button>
+    <button class="btn-icon" id="btn-expandir" title="Expandir/colapsar todo" onclick="toggleTodasCategorias()">📋</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     STATS BAR
+============================================================ -->
+<div id="stats-bar">
+  <div class="stat-badge">
+    <div class="dot dot-falta"></div>
+    <span class="stat-num" id="stat-falta">0</span>
+    <span class="stat-label">faltan</span>
+  </div>
+  <div class="stat-badge">
+    <div class="dot dot-comprado"></div>
+    <span class="stat-num" id="stat-comprado">0</span>
+    <span class="stat-label">comprado</span>
+  </div>
+  <div class="stat-badge">
+    <div class="dot dot-pendiente"></div>
+    <span class="stat-num" id="stat-total">0</span>
+    <span class="stat-label">total</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<main id="main">
+  <!-- Banner modo supermercado -->
+  <div id="banner-supermercado">
+    <span class="banner-icon">🛒</span>
+    <span class="banner-text">MODO SUPERMERCADO<br>Solo mostrando lo que falta</span>
+    <button class="btn-icon" style="width:36px;height:36px;font-size:14px;" onclick="toggleFiltro()">✕</button>
+  </div>
+
+  <!-- Hint de uso (primera visita) -->
+  <div id="swipe-hint">
+    💡 Toca un producto para cambiar su estado: ⬜ (Pendiente) → 🟡 (Falta) → ✅ (En el carro)
+    <button onclick="cerrarHint()">✕</button>
+  </div>
+
+  <!-- Aquí se renderizan las categorías -->
+  <div id="categorias-container"></div>
+
+  <!-- Estado vacío (filtro sin resultados) -->
+  <div id="empty-state" class="empty-state" style="display:none;">
+    <div class="empty-icon">✅</div>
+    <div class="empty-title">¡TODO COMPRADO!<br>¡EL HÉROE TRIUNFA!</div>
+    <div class="empty-sub">Nada más que falta por comprar.</div>
+  </div>
+</main>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer id="footer">
+  <button class="btn-secondary" onclick="abrirModalAnadir()">+ Añadir</button>
+  <button class="btn-primary" onclick="abrirModalReset()">🗃️ Resetear Lista</button>
+</footer>
+
+<!-- ============================================================
+     MODAL: AÑADIR PRODUCTO
+============================================================ -->
+<div class="modal-overlay" id="modal-anadir">
+  <div class="modal-box">
+    <div class="modal-title">➕ Nuevo Producto</div>
+    <label class="modal-label">Nombre del producto</label>
+    <input class="modal-input" id="input-nombre" type="text" placeholder="Ej: Lentejas rojas" maxlength="100" autocomplete="off">
+    <label class="modal-label">Categoría</label>
+    <select class="modal-select" id="select-categoria">
+      <option value="proteinas">🥩 Proteínas y Grasas</option>
+      <option value="hidratos">🌾 Hidratos de Carbono</option>
+      <option value="verdura_fruta">🥦 Verdura y Fruta</option>
+      <option value="limpieza">🧹 Limpieza del Hogar</option>
+      <option value="parafarmacia">💊 Parafarmacia</option>
+      <option value="veterinario">🦴 Will 🐕</option>
+      <option value="otros">☕ Otros</option>
+    </select>
+    <div class="modal-buttons">
+      <button class="btn-secondary" onclick="cerrarModalAnadir()">Cancelar</button>
+      <button class="btn-primary" onclick="confirmarAnadir()">Añadir ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: CONFIRMAR RESET
+============================================================ -->
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal-box">
+    <span class="modal-icon" id="cofre-icon">🎁</span>
+    <div class="modal-title">¿Resetear Lista?</div>
+    <p class="modal-text">
+      Todos los productos volverán al estado <strong>pendiente</strong>.
+      Los productos que añadiste manualmente se conservarán.
+    </p>
+    <div class="modal-buttons">
+      <button class="btn-secondary" onclick="cerrarModalReset()">Cancelar</button>
+      <button class="btn-primary" onclick="confirmarReset()">🗡️ ¡Adelante!</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  /* ============================================================
+     DATOS: CATÁLOGO BASE
+  ============================================================ */
+  const CATALOGO_BASE = [
+    // PROTEÍNAS Y GRASAS
+    { nombre: 'Atún (lata)',                  categoria: 'proteinas' },
+    { nombre: 'Atún (filete)',                categoria: 'proteinas' },
+    { nombre: 'Bacalao',                      categoria: 'proteinas' },
+    { nombre: 'Salmón',                       categoria: 'proteinas' },
+    { nombre: 'Filete de caballa',            categoria: 'proteinas' },
+    { nombre: 'Pollo (muslos/pechugas)',       categoria: 'proteinas' },
+    { nombre: 'Burguer normal',               categoria: 'proteinas' },
+    { nombre: 'Ternera (carrillera)',          categoria: 'proteinas' },
+    { nombre: 'Cabeza de lomo',               categoria: 'proteinas' },
+    { nombre: 'Pechuga de pavo',              categoria: 'proteinas' },
+    { nombre: 'Jamón serrano',                categoria: 'proteinas' },
+    { nombre: 'Anchoas',                      categoria: 'proteinas' },
+    { nombre: 'Huevos (x12)',                 categoria: 'proteinas' },
+    { nombre: 'Yogur natural',                categoria: 'proteinas' },
+    { nombre: 'Yogur frutos rojos',           categoria: 'proteinas' },
+    { nombre: 'Queso semicurado/curado',       categoria: 'proteinas' },
+    { nombre: 'Queso feta/mozzarella',        categoria: 'proteinas' },
+    { nombre: 'Grana Padano',                 categoria: 'proteinas' },
+    { nombre: 'Ricotta',                      categoria: 'proteinas' },
+    { nombre: 'Mantequilla',                  categoria: 'proteinas' },
+    { nombre: 'Crema de cacahuete/pistacho',  categoria: 'proteinas' },
+    { nombre: 'Chocolate',                    categoria: 'proteinas' },
+    { nombre: 'Hummus',                       categoria: 'proteinas' },
+    { nombre: 'Salsa pesto',                  categoria: 'proteinas' },
+    { nombre: 'Burguer/carne picada Heura',   categoria: 'proteinas' },
+    { nombre: 'Longaniza vegana',             categoria: 'proteinas' },
+    { nombre: 'Salchicha tofu',               categoria: 'proteinas' },
+    { nombre: 'Aceite AOVE',                  categoria: 'proteinas' },
+    { nombre: 'Frutos secos',                 categoria: 'proteinas' },
+
+    // HIDRATOS DE CARBONO
+    { nombre: 'Patatas',                      categoria: 'hidratos' },
+    { nombre: 'Boniato',                      categoria: 'hidratos' },
+    { nombre: 'Arroz',                        categoria: 'hidratos' },
+    { nombre: 'Calabaza',                     categoria: 'hidratos' },
+    { nombre: 'Pasta integral',               categoria: 'hidratos' },
+    { nombre: 'Pasta de arroz',               categoria: 'hidratos' },
+    { nombre: 'Pasta de lentejas',            categoria: 'hidratos' },
+    { nombre: 'Gnocchi',                      categoria: 'hidratos' },
+    { nombre: 'Pan de masa madre',            categoria: 'hidratos' },
+    { nombre: 'Pan mariñeiras',               categoria: 'hidratos' },
+    { nombre: 'Pan pita',                     categoria: 'hidratos' },
+    { nombre: 'Pan fajitas',                  categoria: 'hidratos' },
+    { nombre: 'Copos de avena',               categoria: 'hidratos' },
+    { nombre: 'Cereales',                     categoria: 'hidratos' },
+    { nombre: 'Galletas Gullón',              categoria: 'hidratos' },
+    { nombre: 'Galletitas saladas',           categoria: 'hidratos' },
+    { nombre: 'Grissini',                     categoria: 'hidratos' },
+    { nombre: 'Pan de untar/regañás',         categoria: 'hidratos' },
+    { nombre: 'Semillas',                     categoria: 'hidratos' },
+    { nombre: 'Estrellitas y tiburones',      categoria: 'hidratos' },
+    { nombre: 'Patatas fritas',               categoria: 'hidratos' },
+    { nombre: 'Lentejas (bolsa)',             categoria: 'hidratos' },
+    { nombre: 'Alubias',                      categoria: 'hidratos' },
+    { nombre: 'Alubias negras',               categoria: 'hidratos' },
+    { nombre: 'Garbanzo de bote',             categoria: 'hidratos' },
+
+    // VERDURA Y FRUTA
+    { nombre: 'Ajo',                          categoria: 'verdura_fruta' },
+    { nombre: 'Aguacate',                     categoria: 'verdura_fruta' },
+    { nombre: 'Alcachofas',                   categoria: 'verdura_fruta' },
+    { nombre: 'Espinacas',                    categoria: 'verdura_fruta' },
+    { nombre: 'Canónigos',                    categoria: 'verdura_fruta' },
+    { nombre: 'Brócoli',                      categoria: 'verdura_fruta' },
+    { nombre: 'Pimiento rojo',                categoria: 'verdura_fruta' },
+    { nombre: 'Pimiento verde',               categoria: 'verdura_fruta' },
+    { nombre: 'Puerro',                       categoria: 'verdura_fruta' },
+    { nombre: 'Berenjena',                    categoria: 'verdura_fruta' },
+    { nombre: 'Espárragos',                   categoria: 'verdura_fruta' },
+    { nombre: 'Calabacín',                    categoria: 'verdura_fruta' },
+    { nombre: 'Cebolla',                      categoria: 'verdura_fruta' },
+    { nombre: 'Champiñones',                  categoria: 'verdura_fruta' },
+    { nombre: 'Tomates',                      categoria: 'verdura_fruta' },
+    { nombre: 'Zanahoria',                    categoria: 'verdura_fruta' },
+    { nombre: 'Judías verdes',                categoria: 'verdura_fruta' },
+    { nombre: 'Pepino',                       categoria: 'verdura_fruta' },
+    { nombre: 'Cebollino',                    categoria: 'verdura_fruta' },
+    { nombre: 'Brotes de soja',              categoria: 'verdura_fruta' },
+    { nombre: 'Lima',                         categoria: 'verdura_fruta' },
+    { nombre: 'Limón',                        categoria: 'verdura_fruta' },
+    { nombre: 'Cilantro',                     categoria: 'verdura_fruta' },
+    { nombre: 'Verduras para caldo',          categoria: 'verdura_fruta' },
+    { nombre: 'Kiwi',                         categoria: 'verdura_fruta' },
+    { nombre: 'Plátano',                      categoria: 'verdura_fruta' },
+    { nombre: 'Manzana',                      categoria: 'verdura_fruta' },
+    { nombre: 'Nectarina/mandarina',          categoria: 'verdura_fruta' },
+    { nombre: 'Fruta de temporada',           categoria: 'verdura_fruta' },
+    { nombre: 'Gazpacho',                     categoria: 'verdura_fruta' },
+
+    // LIMPIEZA DEL HOGAR
+    { nombre: 'Sal',                          categoria: 'limpieza' },
+    { nombre: 'Papel de cocina',              categoria: 'limpieza' },
+    { nombre: 'Lejía',                        categoria: 'limpieza' },
+    { nombre: 'Limpiasuelos',                 categoria: 'limpieza' },
+    { nombre: 'Papel de aluminio',            categoria: 'limpieza' },
+    { nombre: 'Fairy',                        categoria: 'limpieza' },
+    { nombre: 'Papel higiénico',              categoria: 'limpieza' },
+    { nombre: 'Bolsas de basura',             categoria: 'limpieza' },
+    { nombre: 'Detergente',                   categoria: 'limpieza' },
+    { nombre: 'Pastillas de jabón',           categoria: 'limpieza' },
+    { nombre: 'Antical',                      categoria: 'limpieza' },
+    { nombre: 'Servilletas',                  categoria: 'limpieza' },
+    { nombre: 'Suavizante',                   categoria: 'limpieza' },
+    { nombre: 'Bayetas',                      categoria: 'limpieza' },
+    { nombre: 'Vinagre',                      categoria: 'limpieza' },
+    { nombre: 'Bolsas ZIP',                   categoria: 'limpieza' },
+    { nombre: 'KH7',                          categoria: 'limpieza' },
+    { nombre: 'Sanytol',                      categoria: 'limpieza' },
+    { nombre: 'Limpiacristales',              categoria: 'limpieza' },
+    { nombre: 'Salfumán',                     categoria: 'limpieza' },
+    { nombre: 'Lavavajillas/pastillas',       categoria: 'limpieza' },
+    { nombre: 'Esponja',                      categoria: 'limpieza' },
+    { nombre: 'Desatascador',                 categoria: 'limpieza' },
+    { nombre: 'Bicarbonato',                  categoria: 'limpieza' },
+    { nombre: 'Bolsas de congelar',           categoria: 'limpieza' },
+
+    // PARAFARMACIA
+    { nombre: 'Suero fisiológico',            categoria: 'parafarmacia' },
+    { nombre: 'Gasas',                        categoria: 'parafarmacia' },
+    { nombre: 'Pasta de dientes',             categoria: 'parafarmacia' },
+    { nombre: 'Cepillo interdental',          categoria: 'parafarmacia' },
+    { nombre: 'Cabezales Oral-B',             categoria: 'parafarmacia' },
+    { nombre: 'Champú',                       categoria: 'parafarmacia' },
+    { nombre: 'Mascarilla de pelo',           categoria: 'parafarmacia' },
+    { nombre: 'Desodorante',                  categoria: 'parafarmacia' },
+
+    // WILL 🐕
+    { nombre: 'Dentalstick',                  categoria: 'veterinario' },
+    { nombre: 'Pipetas',                      categoria: 'veterinario' },
+    { nombre: 'Comida para Will',             categoria: 'veterinario' },
+
+    // OTROS
+    { nombre: 'Café',                         categoria: 'otros' },
+    { nombre: 'Tahín',                        categoria: 'otros' },
+    { nombre: 'Curry',                        categoria: 'otros' },
+    { nombre: 'Leche de coco',               categoria: 'otros' },
+    { nombre: 'Leche sin lactosa',            categoria: 'otros' },
+    { nombre: 'Leche de avena',              categoria: 'otros' },
+    { nombre: 'Caldo de bote',               categoria: 'otros' },
+    { nombre: 'Salsa de tomate',             categoria: 'otros' },
+    { nombre: 'Nata para cocinar',           categoria: 'otros' },
+    { nombre: 'Salsa tikka masala',          categoria: 'otros' },
+    { nombre: 'Salsa soja',                  categoria: 'otros' },
+    { nombre: 'Vino blanco',                 categoria: 'otros' },
+    { nombre: 'Cervezas',                    categoria: 'otros' },
+    { nombre: 'Helados de chocolate',        categoria: 'otros' },
+    { nombre: 'Mochis',                      categoria: 'otros' },
+    { nombre: 'Arreglo para caldo',          categoria: 'otros' },
+  ];
+
+  /* ============================================================
+     CONFIG DE CATEGORÍAS
+  ============================================================ */
+  /* ============================================================
+     ICONOS SVG LOW-POLY N64 STYLE
+  ============================================================ */
+
+  // Iconos de categoría
+  const SVG_CAT = {
+    proteinas: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,2 27,8 27,20 16,30 5,20 5,8" fill="#8B1A1A"/>
+      <polygon points="16,2 27,8 16,14 5,8" fill="#C0392B"/>
+      <polygon points="5,8 16,14 5,20" fill="#922B21"/>
+      <polygon points="27,8 27,20 16,14" fill="#922B21"/>
+      <polygon points="16,14 22,18 16,24 10,18" fill="#DAA520"/>
+      <polygon points="16,14 22,18 20,13" fill="#F5C518"/>
+      <polygon points="10,18 16,24 12,23" fill="#B8860B"/>
+    </svg>`,
+
+    hidratos: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="4,17 28,17 28,28 4,28" fill="#6B3A10"/>
+      <polygon points="4,17 28,17 28,20 4,20" fill="#8B4513"/>
+      <polygon points="4,10 28,10 28,17 4,17" fill="#A0522D"/>
+      <polygon points="4,10 28,10 24,13 8,13" fill="#C4793A"/>
+      <polygon points="4,10 6,8 26,8 28,10" fill="#8B4513"/>
+      <polygon points="6,8 26,8 24,10 8,10" fill="#B5651D"/>
+      <rect x="13" y="16" width="6" height="5" fill="#DAA520"/>
+      <rect x="14" y="17" width="4" height="3" fill="#F5C518"/>
+      <polygon points="4,20 28,20 28,21 4,21" fill="#DAA520"/>
+    </svg>`,
+
+    verdura_fruta: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,3 26,10 24,22 16,28 8,22 6,10" fill="#1A7A2E"/>
+      <polygon points="16,3 26,10 16,15" fill="#27AE60"/>
+      <polygon points="16,3 6,10 16,15" fill="#229954"/>
+      <polygon points="6,10 24,10 16,15" fill="#1E8449"/>
+      <polygon points="16,15 24,22 16,28" fill="#1A7A2E"/>
+      <polygon points="16,15 6,10 8,22 16,28" fill="#145A20"/>
+      <line x1="16" y1="3" x2="16" y2="28" stroke="#0E5016" stroke-width="1"/>
+      <line x1="6" y1="10" x2="24" y2="22" stroke="#0E5016" stroke-width="0.7"/>
+      <line x1="26" y1="10" x2="8" y2="22" stroke="#0E5016" stroke-width="0.7"/>
+    </svg>`,
+
+    limpieza: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="13,2 19,2 20,8 12,8" fill="#7FBBDD"/>
+      <polygon points="12,8 20,8 22,12 10,12" fill="#5BA3C9"/>
+      <polygon points="10,12 22,12 24,28 8,28" fill="#2471A3"/>
+      <polygon points="10,12 22,12 20,15 12,15" fill="#3498DB"/>
+      <polygon points="12,15 20,15 19,20 13,20" fill="#2E86C1"/>
+      <polygon points="15,2 17,2 17,6 15,6" fill="#A9CCE3"/>
+      <polygon points="8,28 24,28 23,30 9,30" fill="#1A5276"/>
+    </svg>`,
+
+    parafarmacia: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,2 20,10 29,10 22,16 25,25 16,19 7,25 10,16 3,10 12,10" fill="#8B0A5C"/>
+      <polygon points="16,2 20,10 16,10" fill="#E91E8F"/>
+      <polygon points="16,2 12,10 16,10" fill="#C2185B"/>
+      <polygon points="12,10 3,10 10,16 16,13" fill="#AD1457"/>
+      <polygon points="20,10 29,10 22,16 16,13" fill="#E91E8F"/>
+      <polygon points="10,16 7,25 16,19 16,16" fill="#C2185B"/>
+      <polygon points="22,16 25,25 16,19 16,16" fill="#E91E8F"/>
+      <circle cx="16" cy="13" r="3" fill="#F48FB1"/>
+    </svg>`,
+
+    veterinario: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="7,10 11,6 13,10 19,10 21,6 25,10 23,14 19,14 13,14 9,14" fill="#D2B48C"/>
+      <polygon points="9,14 23,14 21,26 11,26" fill="#C4A882"/>
+      <polygon points="9,14 23,14 21,18 11,18" fill="#DFC0A0"/>
+      <polygon points="7,10 11,6 11,10 9,12" fill="#BEA070"/>
+      <polygon points="25,10 21,6 21,10 23,12" fill="#DFC0A0"/>
+      <polygon points="11,26 21,26 23,28 9,28" fill="#BEA070"/>
+    </svg>`,
+
+    otros: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,2 22,8 22,24 16,30 10,24 10,8" fill="#1A6B4A"/>
+      <polygon points="16,2 22,8 16,12 10,8" fill="#27AE60"/>
+      <polygon points="10,8 16,12 10,24" fill="#1E8449"/>
+      <polygon points="22,8 22,24 16,12" fill="#1A9E50"/>
+      <polygon points="16,12 22,24 16,30 10,24" fill="#145A32"/>
+      <polygon points="16,2 18,5 16,7 14,5" fill="#52D68A"/>
+      <polygon points="10,24 16,30 16,28 12,26" fill="#0E5026"/>
+      <polygon points="22,24 16,30 16,28 20,26" fill="#0E5026"/>
+    </svg>`,
+  };
+
+  // Iconos de producto (por tipo)
+  const SVG_PROD = {
+    fish: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="3,16 10,8 10,24" fill="#1A5276"/>
+      <polygon points="10,8 27,12 27,20 10,24" fill="#2980B9"/>
+      <polygon points="10,8 20,10 20,16 10,16" fill="#5DADE2"/>
+      <circle cx="24" cy="13" r="2" fill="#ECF0F1"/>
+      <circle cx="24" cy="13" r="1" fill="#1A2E40"/>
+      <line x1="3" y1="16" x2="10" y2="16" stroke="#1A5276" stroke-width="1"/>
+    </svg>`,
+
+    meat: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="8,20 16,8 24,20 20,26 12,26" fill="#C0392B"/>
+      <polygon points="8,20 16,8 16,18" fill="#E74C3C"/>
+      <polygon points="16,8 24,20 16,18" fill="#A93226"/>
+      <polygon points="8,20 12,26 16,22 12,18" fill="#922B21"/>
+      <polygon points="24,20 20,26 16,22 20,18" fill="#C0392B"/>
+      <polygon points="14,22 18,22 16,26" fill="#F1948A"/>
+    </svg>`,
+
+    egg: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,4 22,9 24,16 22,23 16,27 10,23 8,16 10,9" fill="#F5CBA7"/>
+      <polygon points="16,4 22,9 16,14 10,9" fill="#FAD7A0"/>
+      <polygon points="10,9 16,14 8,16" fill="#F0B27A"/>
+      <polygon points="22,9 24,16 16,14" fill="#FAD7A0"/>
+      <polygon points="8,16 16,14 10,23" fill="#F0B27A"/>
+      <polygon points="24,16 22,23 16,14" fill="#E59866"/>
+      <polygon points="16,14 22,23 16,27 10,23" fill="#E59866"/>
+      <ellipse cx="16" cy="17" rx="4" ry="3" fill="#F8C471"/>
+    </svg>`,
+
+    dairy: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="6,12 26,12 28,26 4,26" fill="#F5CBA7"/>
+      <polygon points="6,12 26,12 24,16 8,16" fill="#FDEBD0"/>
+      <polygon points="4,26 28,26 26,28 6,28" fill="#E59866"/>
+      <polygon points="8,16 24,16 22,20 10,20" fill="#FAD7A0"/>
+      <polygon points="6,8 26,8 26,12 6,12" fill="#F0B27A"/>
+      <polygon points="6,8 16,4 26,8" fill="#F5CBA7"/>
+      <polygon points="6,8 16,4 10,9" fill="#FDEBD0"/>
+      <polygon points="26,8 16,4 22,9" fill="#F0B27A"/>
+    </svg>`,
+
+    spread: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="4,10 28,10 26,26 6,26" fill="#C4793A"/>
+      <polygon points="4,10 28,10 26,14 6,14" fill="#D4894A"/>
+      <polygon points="6,14 26,14 24,18 8,18" fill="#C4793A"/>
+      <polygon points="4,10 8,6 24,6 28,10" fill="#B5651D"/>
+      <polygon points="8,6 24,6 22,9 10,9" fill="#DCA06A"/>
+      <polygon points="6,26 26,26 24,28 8,28" fill="#A0522D"/>
+    </svg>`,
+
+    oil: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="14,2 18,2 19,8 13,8" fill="#7FBCAA"/>
+      <polygon points="13,8 19,8 21,12 11,12" fill="#5BA897"/>
+      <polygon points="11,12 21,12 23,28 9,28" fill="#27AE60"/>
+      <polygon points="11,12 21,12 19,16 13,16" fill="#52BE80"/>
+      <polygon points="13,16 19,16 18,22 14,22" fill="#27AE60"/>
+      <polygon points="9,28 23,28 22,30 10,30" fill="#1E8449"/>
+      <polygon points="15,2 17,2 17,6 15,6" fill="#AED6C8"/>
+    </svg>`,
+
+    nuts: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="10,8 22,8 26,14 26,20 22,26 10,26 6,20 6,14" fill="#C4793A"/>
+      <polygon points="10,8 22,8 18,12 14,12" fill="#D4894A"/>
+      <polygon points="6,14 14,12 14,20 6,20" fill="#B5651D"/>
+      <polygon points="26,14 18,12 18,20 26,20" fill="#C4793A"/>
+      <polygon points="14,12 18,12 20,18 16,20 12,18" fill="#DCA06A"/>
+      <polygon points="6,20 14,20 10,26" fill="#A0522D"/>
+      <polygon points="26,20 18,20 22,26" fill="#B5651D"/>
+    </svg>`,
+
+    starchy: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="8,16 16,6 24,16 20,28 12,28" fill="#C4793A"/>
+      <polygon points="8,16 16,6 16,16" fill="#D4894A"/>
+      <polygon points="16,6 24,16 16,16" fill="#B5651D"/>
+      <polygon points="8,16 16,16 12,28" fill="#A0522D"/>
+      <polygon points="24,16 16,16 20,28" fill="#C4793A"/>
+      <polygon points="12,28 20,28 16,30" fill="#8B4513"/>
+    </svg>`,
+
+    pasta: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="4,20 28,20 26,28 6,28" fill="#E8C87A"/>
+      <polygon points="4,20 28,20 26,23 6,23" fill="#F5D98C"/>
+      <polygon points="6,23 26,23 24,26 8,26" fill="#E8C87A"/>
+      <polygon points="6,12 26,12 28,20 4,20" fill="#DAA520"/>
+      <polygon points="6,12 26,12 24,16 8,16" fill="#E8C87A"/>
+      <polygon points="8,16 24,16 26,20 6,20" fill="#C8A000"/>
+      <polygon points="8,6 24,6 26,12 6,12" fill="#F5D98C"/>
+      <polygon points="8,6 24,6 22,9 10,9" fill="#FFF0B0"/>
+    </svg>`,
+
+    bread: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="4,14 16,6 28,14 28,26 4,26" fill="#C4793A"/>
+      <polygon points="4,14 16,6 16,14" fill="#D4894A"/>
+      <polygon points="16,6 28,14 16,14" fill="#B5651D"/>
+      <polygon points="4,14 4,26 16,22 16,14" fill="#A0522D"/>
+      <polygon points="28,14 28,26 16,22 16,14" fill="#C4793A"/>
+      <polygon points="4,26 28,26 16,22" fill="#8B4513"/>
+      <polygon points="10,14 16,10 22,14 20,18 12,18" fill="#DCA06A"/>
+    </svg>`,
+
+    legumes: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <ellipse cx="10" cy="18" rx="6" ry="7" fill="#8B6914"/>
+      <ellipse cx="10" cy="18" rx="4" ry="5" fill="#A07820"/>
+      <polygon points="10,11 14,14 10,16 6,14" fill="#C4A030"/>
+      <ellipse cx="22" cy="16" rx="6" ry="7" fill="#7A5C10"/>
+      <ellipse cx="22" cy="16" rx="4" ry="5" fill="#9A7418"/>
+      <polygon points="22,9 26,12 22,14 18,12" fill="#B89028"/>
+    </svg>`,
+
+    leafy: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,4 26,12 22,26 16,28 10,26 6,12" fill="#1A7A2E"/>
+      <polygon points="16,4 26,12 16,16" fill="#27AE60"/>
+      <polygon points="16,4 6,12 16,16" fill="#229954"/>
+      <polygon points="6,12 22,26 16,16" fill="#1A7A2E"/>
+      <polygon points="26,12 22,26 16,16" fill="#1E8449"/>
+      <polygon points="16,16 22,26 16,28 10,26" fill="#145A20"/>
+      <line x1="16" y1="4" x2="16" y2="28" stroke="#0E5016" stroke-width="1"/>
+    </svg>`,
+
+    tomato: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,4 12,6 14,4" fill="#27AE60"/>
+      <polygon points="16,4 20,6 18,4" fill="#1E8449"/>
+      <polygon points="12,6 20,6 16,8" fill="#27AE60"/>
+      <polygon points="16,8 24,12 26,20 22,26 16,28 10,26 6,20 8,12" fill="#C0392B"/>
+      <polygon points="16,8 24,12 16,18" fill="#E74C3C"/>
+      <polygon points="16,8 8,12 16,18" fill="#C0392B"/>
+      <polygon points="8,12 6,20 16,18" fill="#A93226"/>
+      <polygon points="24,12 26,20 16,18" fill="#E74C3C"/>
+      <polygon points="6,20 10,26 16,22 16,18" fill="#922B21"/>
+      <polygon points="26,20 22,26 16,22 16,18" fill="#C0392B"/>
+      <polygon points="10,26 16,28 22,26 16,22" fill="#922B21"/>
+    </svg>`,
+
+    pepper: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,4 18,6 16,8 14,6" fill="#27AE60"/>
+      <polygon points="16,8 22,12 24,22 18,28 14,28 8,22 10,12" fill="#27AE60"/>
+      <polygon points="16,8 22,12 16,18" fill="#52BE80"/>
+      <polygon points="16,8 10,12 16,18" fill="#1E8449"/>
+      <polygon points="10,12 8,22 16,18" fill="#1A7A2E"/>
+      <polygon points="22,12 24,22 16,18" fill="#27AE60"/>
+      <polygon points="8,22 14,28 16,24 16,18" fill="#1A7A2E"/>
+      <polygon points="24,22 18,28 16,24 16,18" fill="#229954"/>
+    </svg>`,
+
+    root: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="10,4 22,4 24,12 16,16 8,12" fill="#27AE60"/>
+      <polygon points="10,4 16,2 22,4 16,6" fill="#52BE80"/>
+      <polygon points="16,16 24,12 26,22 20,28 16,30 12,28 6,22 8,12" fill="#E67E22"/>
+      <polygon points="16,16 24,12 20,20" fill="#F0A050"/>
+      <polygon points="16,16 8,12 12,20" fill="#C86010"/>
+      <polygon points="12,20 20,20 20,26 12,26" fill="#E07020"/>
+      <polygon points="6,22 12,26 16,30 12,28" fill="#C05020"/>
+      <polygon points="26,22 20,26 16,30 20,28" fill="#E07020"/>
+    </svg>`,
+
+    mushroom: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="6,16 16,4 26,16" fill="#C0392B"/>
+      <polygon points="6,16 16,4 11,16" fill="#E74C3C"/>
+      <polygon points="16,4 26,16 21,16" fill="#A93226"/>
+      <polygon points="6,16 11,16 10,20 8,20" fill="#C0392B"/>
+      <polygon points="26,16 21,16 22,20 24,20" fill="#922B21"/>
+      <polygon points="11,16 21,16 20,28 12,28" fill="#F5CBA7"/>
+      <polygon points="11,16 21,16 19,20 13,20" fill="#FDEBD0"/>
+      <circle cx="11" cy="10" r="2" fill="#FDEBD0"/>
+      <circle cx="21" cy="10" r="1.5" fill="#FDEBD0"/>
+      <circle cx="16" cy="8" r="1.5" fill="#FDEBD0"/>
+    </svg>`,
+
+    citrus: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,4 24,8 28,16 24,24 16,28 8,24 4,16 8,8" fill="#F39C12"/>
+      <polygon points="16,4 24,8 16,14" fill="#F5B041"/>
+      <polygon points="16,4 8,8 16,14" fill="#E67E22"/>
+      <polygon points="8,8 4,16 16,14" fill="#D35400"/>
+      <polygon points="24,8 28,16 16,14" fill="#F5B041"/>
+      <polygon points="4,16 8,24 16,20 16,14" fill="#E67E22"/>
+      <polygon points="28,16 24,24 16,20 16,14" fill="#F39C12"/>
+      <polygon points="8,24 16,28 24,24 16,20" fill="#D35400"/>
+      <polygon points="14,14 18,14 18,22 14,22" fill="#FDE8C8"/>
+      <polygon points="12,16 20,16 18,14 14,14" fill="#FDE8C8"/>
+    </svg>`,
+
+    fruit: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="16,4 14,5 16,6 18,5" fill="#27AE60"/>
+      <polygon points="16,6 22,10 26,18 22,25 16,28 10,25 6,18 10,10" fill="#E74C3C"/>
+      <polygon points="16,6 22,10 16,16" fill="#F1948A"/>
+      <polygon points="16,6 10,10 16,16" fill="#C0392B"/>
+      <polygon points="10,10 6,18 16,16" fill="#A93226"/>
+      <polygon points="22,10 26,18 16,16" fill="#E74C3C"/>
+      <polygon points="6,18 10,25 16,22 16,16" fill="#922B21"/>
+      <polygon points="26,18 22,25 16,22 16,16" fill="#E74C3C"/>
+      <polygon points="10,25 16,28 22,25 16,22" fill="#A93226"/>
+    </svg>`,
+
+    spray: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="8,14 16,14 18,28 6,28" fill="#2980B9"/>
+      <polygon points="8,14 16,14 15,18 9,18" fill="#3498DB"/>
+      <polygon points="16,14 20,10 20,14" fill="#5DADE2"/>
+      <polygon points="20,10 26,8 22,14 20,14" fill="#2980B9"/>
+      <polygon points="20,8 26,6 26,10 20,10" fill="#1A5276"/>
+      <polygon points="6,28 18,28 17,30 7,30" fill="#1A5276"/>
+      <circle cx="24" cy="6" r="1.5" fill="#AED6F1"/>
+      <circle cx="27" cy="4" r="1" fill="#AED6F1"/>
+      <circle cx="26" cy="8" r="1" fill="#AED6F1"/>
+    </svg>`,
+
+    paper: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="10,6 22,6 24,8 24,26 8,26 8,8" fill="#ECF0F1"/>
+      <polygon points="10,6 22,6 22,8 10,8" fill="#BDC3C7"/>
+      <polygon points="8,8 10,6 10,8" fill="#95A5A6"/>
+      <polygon points="8,8 24,8 22,12 10,12" fill="#F8F9FA"/>
+      <polygon points="10,12 22,12 22,16 10,16" fill="#E8EAEB"/>
+      <polygon points="10,16 22,16 22,20 10,20" fill="#F8F9FA"/>
+      <polygon points="10,20 22,20 22,24 10,24" fill="#E8EAEB"/>
+      <polygon points="8,24 24,24 24,26 8,26" fill="#BDC3C7"/>
+    </svg>`,
+
+    soap: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="6,12 26,12 28,26 4,26" fill="#85C1E9"/>
+      <polygon points="6,12 26,12 24,16 8,16" fill="#AED6F1"/>
+      <polygon points="8,16 24,16 22,20 10,20" fill="#7FB3D3"/>
+      <polygon points="10,20 22,20 20,24 12,24" fill="#85C1E9"/>
+      <polygon points="4,26 28,26 26,28 6,28" fill="#5D9EC4"/>
+      <polygon points="12,8 20,8 22,12 10,12" fill="#AED6F1"/>
+      <polygon points="12,6 20,6 20,8 12,8" fill="#85C1E9"/>
+      <circle cx="20" cy="14" r="1.5" fill="#D6EAF8"/>
+    </svg>`,
+
+    pill: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="10,14 16,8 22,14 22,18 16,24 10,18" fill="#E74C3C"/>
+      <polygon points="10,14 16,8 16,16" fill="#F1948A"/>
+      <polygon points="16,8 22,14 16,16" fill="#C0392B"/>
+      <polygon points="16,16 22,18 16,24" fill="#2E86C1"/>
+      <polygon points="10,18 16,16 16,24" fill="#3498DB"/>
+      <polygon points="10,14 10,18 16,16" fill="#E74C3C"/>
+      <polygon points="22,14 22,18 16,16" fill="#5DADE2"/>
+      <line x1="10" y1="16" x2="22" y2="16" stroke="#ECF0F1" stroke-width="1"/>
+    </svg>`,
+
+    toothbrush: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="14,4 18,4 18,20 14,20" fill="#3498DB"/>
+      <polygon points="14,4 18,4 17,8 15,8" fill="#5DADE2"/>
+      <polygon points="18,6 24,6 24,12 18,12" fill="#ECF0F1"/>
+      <polygon points="18,6 24,6 22,8 20,8" fill="#F8F9FA"/>
+      <polygon points="20,8 22,8 22,12 20,12" fill="#E8EAEB"/>
+      <polygon points="14,20 18,20 16,28 14,28" fill="#2E86C1"/>
+      <polygon points="14,20 16,28 14,28" fill="#1A5276"/>
+    </svg>`,
+
+    hygiene: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="12,2 20,2 22,8 10,8" fill="#9B59B6"/>
+      <polygon points="10,8 22,8 24,26 8,26" fill="#8E44AD"/>
+      <polygon points="10,8 22,8 20,12 12,12" fill="#AF7AC5"/>
+      <polygon points="12,12 20,12 18,18 14,18" fill="#8E44AD"/>
+      <polygon points="8,26 24,26 22,28 10,28" fill="#6C3483"/>
+      <polygon points="14,2 18,2 18,5 14,5" fill="#BB8FCE"/>
+    </svg>`,
+
+    bone: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <circle cx="8" cy="10" r="4" fill="#DFC0A0"/>
+      <circle cx="24" cy="22" r="4" fill="#DFC0A0"/>
+      <polygon points="8,10 12,8 24,18 20,22" fill="#EDD5B8"/>
+      <polygon points="8,12 12,10 24,20 20,24" fill="#DFC0A0"/>
+      <circle cx="8" cy="10" r="2.5" fill="#F0D8C0"/>
+      <circle cx="24" cy="22" r="2.5" fill="#F0D8C0"/>
+      <circle cx="8" cy="22" r="4" fill="#DFC0A0"/>
+      <circle cx="24" cy="10" r="4" fill="#DFC0A0"/>
+      <polygon points="8,22 12,20 24,12 20,8" fill="#EDD5B8"/>
+      <polygon points="8,20 12,18 24,10 20,12" fill="#DFC0A0"/>
+      <circle cx="8" cy="22" r="2.5" fill="#F0D8C0"/>
+      <circle cx="24" cy="10" r="2.5" fill="#F0D8C0"/>
+    </svg>`,
+
+    coffee: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="6,14 24,14 22,28 8,28" fill="#6B3A10"/>
+      <polygon points="6,14 24,14 22,18 8,18" fill="#8B5E3C"/>
+      <polygon points="24,16 28,18 28,24 24,26" fill="#7A4A20"/>
+      <polygon points="6,14 8,10 24,10 26,14" fill="#5A3010"/>
+      <polygon points="8,10 24,10 22,13 10,13" fill="#8B5E3C"/>
+      <polygon points="8,28 22,28 20,30 10,30" fill="#4A2808"/>
+      <polygon points="11,6 13,4 13,8 11,8" fill="#95A5A6"/>
+      <polygon points="16,4 18,2 18,6 16,6" fill="#95A5A6"/>
+    </svg>`,
+
+    milk: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="11,4 21,4 22,10 10,10" fill="#BDC3C7"/>
+      <polygon points="10,10 22,10 24,28 8,28" fill="#ECF0F1"/>
+      <polygon points="10,10 22,10 20,14 12,14" fill="#F8F9FA"/>
+      <polygon points="8,28 24,28 22,30 10,30" fill="#BDC3C7"/>
+      <polygon points="13,16 19,16 18,24 14,24" fill="#3498DB"/>
+      <polygon points="11,4 14,2 18,2 21,4 16,5" fill="#95A5A6"/>
+    </svg>`,
+
+    can: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <ellipse cx="16" cy="8" rx="10" ry="3" fill="#7F8C8D"/>
+      <polygon points="6,8 26,8 26,26 6,26" fill="#95A5A6"/>
+      <polygon points="6,8 26,8 24,12 8,12" fill="#BDC3C7"/>
+      <ellipse cx="16" cy="26" rx="10" ry="3" fill="#7F8C8D"/>
+      <polygon points="8,14 24,14 22,18 10,18" fill="#E74C3C"/>
+      <polygon points="10,18 22,18 20,22 12,22" fill="#C0392B"/>
+    </svg>`,
+
+    wine: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="14,2 18,2 18,8 14,8" fill="#7F8C8D"/>
+      <polygon points="12,8 20,8 22,14 10,14" fill="#8E44AD"/>
+      <polygon points="10,14 22,14 22,22 10,22" fill="#7D3C98"/>
+      <polygon points="10,22 22,22 20,26 12,26" fill="#6C3483"/>
+      <polygon points="12,26 20,26 20,28 12,28" fill="#5B2C6F"/>
+      <polygon points="8,28 24,28 22,30 10,30" fill="#4A2358"/>
+      <polygon points="10,14 22,14 20,17 12,17" fill="#AF7AC5"/>
+    </svg>`,
+
+    icecream: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="8,14 24,14 22,20 18,24 16,26 14,24 10,20" fill="#C0392B"/>
+      <polygon points="8,14 24,14 22,17 10,17" fill="#E74C3C"/>
+      <polygon points="10,20 22,20 20,22 12,22" fill="#A93226"/>
+      <polygon points="12,22 20,22 18,24 14,24" fill="#C0392B"/>
+      <polygon points="14,24 18,24 16,26" fill="#922B21"/>
+      <polygon points="12,8 20,8 24,14 8,14" fill="#FAD7A0"/>
+      <polygon points="12,8 20,8 18,11 14,11" fill="#FDEBD0"/>
+      <polygon points="10,6 22,6 20,8 12,8" fill="#FAD7A0"/>
+      <polygon points="14,26 16,26 18,30 14,30" fill="#F5CBA7"/>
+      <polygon points="18,26 16,26 18,30" fill="#E59866"/>
+    </svg>`,
+
+    spice: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="shape-rendering:crispEdges">
+      <polygon points="14,2 18,2 19,6 13,6" fill="#E67E22"/>
+      <polygon points="13,6 19,6 21,10 11,10" fill="#D35400"/>
+      <polygon points="11,10 21,10 23,26 9,26" fill="#E67E22"/>
+      <polygon points="11,10 21,10 19,14 13,14" fill="#F0A030"/>
+      <polygon points="9,26 23,26 22,28 10,28" fill="#A84300"/>
+      <circle cx="16" cy="18" r="3" fill="#F5B041"/>
+      <polygon points="14,2 16,1 18,2 16,3" fill="#F5B041"/>
+    </svg>`,
+  };
+
+  // Mapeo de nombre de producto → tipo de icono
+  const MAPA_ICONOS = {
+    'Atún (lata)': 'fish', 'Atún (filete)': 'fish', 'Bacalao': 'fish',
+    'Salmón': 'fish', 'Filete de caballa': 'fish', 'Anchoas': 'fish',
+    'Pollo (muslos/pechugas)': 'meat', 'Burguer normal': 'meat',
+    'Ternera (carrillera)': 'meat', 'Cabeza de lomo': 'meat',
+    'Pechuga de pavo': 'meat', 'Jamón serrano': 'meat',
+    'Burguer/carne picada Heura': 'meat', 'Longaniza vegana': 'meat',
+    'Salchicha tofu': 'meat',
+    'Huevos (x12)': 'egg',
+    'Yogur natural': 'dairy', 'Yogur frutos rojos': 'dairy',
+    'Queso semicurado/curado': 'dairy', 'Queso feta/mozzarella': 'dairy',
+    'Grana Padano': 'dairy', 'Ricotta': 'dairy', 'Mantequilla': 'dairy',
+    'Crema de cacahuete/pistacho': 'spread', 'Hummus': 'spread',
+    'Salsa pesto': 'spread',
+    'Chocolate': 'icecream',
+    'Aceite AOVE': 'oil',
+    'Frutos secos': 'nuts',
+    'Patatas': 'starchy', 'Boniato': 'starchy', 'Calabaza': 'starchy',
+    'Arroz': 'pasta',
+    'Pasta integral': 'pasta', 'Pasta de arroz': 'pasta',
+    'Pasta de lentejas': 'pasta', 'Gnocchi': 'pasta',
+    'Estrellitas y tiburones': 'pasta',
+    'Pan de masa madre': 'bread', 'Pan mariñeiras': 'bread',
+    'Pan pita': 'bread', 'Pan fajitas': 'bread',
+    'Copos de avena': 'bread', 'Cereales': 'bread',
+    'Galletas Gullón': 'bread', 'Galletitas saladas': 'bread',
+    'Grissini': 'bread', 'Pan de untar/regañás': 'bread',
+    'Patatas fritas': 'starchy', 'Semillas': 'nuts',
+    'Lentejas (bolsa)': 'legumes', 'Alubias': 'legumes',
+    'Alubias negras': 'legumes', 'Garbanzo de bote': 'legumes',
+    'Ajo': 'root', 'Cebolla': 'root', 'Puerro': 'root',
+    'Zanahoria': 'root', 'Cebollino': 'root',
+    'Aguacate': 'fruit',
+    'Espinacas': 'leafy', 'Canónigos': 'leafy',
+    'Alcachofas': 'leafy', 'Verduras para caldo': 'leafy',
+    'Brócoli': 'leafy',
+    'Pimiento rojo': 'pepper', 'Pimiento verde': 'pepper',
+    'Berenjena': 'pepper', 'Espárragos': 'leafy',
+    'Calabacín': 'pepper', 'Judías verdes': 'leafy',
+    'Pepino': 'pepper', 'Brotes de soja': 'leafy',
+    'Champiñones': 'mushroom',
+    'Tomates': 'tomato', 'Gazpacho': 'tomato',
+    'Lima': 'citrus', 'Limón': 'citrus',
+    'Cilantro': 'leafy',
+    'Kiwi': 'fruit', 'Plátano': 'fruit', 'Manzana': 'fruit',
+    'Nectarina/mandarina': 'citrus', 'Fruta de temporada': 'fruit',
+    'Sal': 'spice', 'Papel de cocina': 'paper',
+    'Lejía': 'spray', 'Limpiasuelos': 'spray',
+    'Papel de aluminio': 'paper', 'Fairy': 'soap',
+    'Papel higiénico': 'paper', 'Bolsas de basura': 'paper',
+    'Detergente': 'soap', 'Pastillas de jabón': 'soap',
+    'Antical': 'spray', 'Servilletas': 'paper',
+    'Suavizante': 'spray', 'Bayetas': 'paper',
+    'Vinagre': 'oil', 'Bolsas ZIP': 'paper',
+    'KH7': 'spray', 'Sanytol': 'spray',
+    'Limpiacristales': 'spray', 'Salfumán': 'spray',
+    'Lavavajillas/pastillas': 'soap', 'Esponja': 'soap',
+    'Desatascador': 'spray', 'Bicarbonato': 'spice',
+    'Bolsas de congelar': 'paper',
+    'Suero fisiológico': 'pill', 'Gasas': 'paper',
+    'Pasta de dientes': 'toothbrush', 'Cepillo interdental': 'toothbrush',
+    'Cabezales Oral-B': 'toothbrush',
+    'Champú': 'hygiene', 'Mascarilla de pelo': 'hygiene',
+    'Desodorante': 'hygiene',
+    'Dentalstick': 'bone', 'Pipetas': 'pill', 'Comida para Will': 'bone',
+    'Café': 'coffee', 'Tahín': 'spread', 'Curry': 'spice',
+    'Leche de coco': 'milk', 'Leche sin lactosa': 'milk',
+    'Leche de avena': 'milk', 'Caldo de bote': 'can',
+    'Salsa de tomate': 'can', 'Nata para cocinar': 'milk',
+    'Salsa tikka masala': 'spice', 'Salsa soja': 'spice',
+    'Vino blanco': 'wine', 'Cervezas': 'wine',
+    'Helados de chocolate': 'icecream', 'Mochis': 'icecream',
+    'Arreglo para caldo': 'spice',
+  };
+
+  function iconoProducto(nombre) {
+    const tipo = MAPA_ICONOS[nombre] || 'can';
+    return SVG_PROD[tipo] || SVG_PROD['can'];
+  }
+
+  const CATEGORIAS = {
+    proteinas:    { nombre: 'Proteínas y Grasas',   svg: SVG_CAT.proteinas,    color: '#C0392B' },
+    hidratos:     { nombre: 'Hidratos de Carbono',  svg: SVG_CAT.hidratos,     color: '#E8A000' },
+    verdura_fruta:{ nombre: 'Verdura y Fruta',       svg: SVG_CAT.verdura_fruta,color: '#27AE60' },
+    limpieza:     { nombre: 'Limpieza del Hogar',    svg: SVG_CAT.limpieza,     color: '#2980B9' },
+    parafarmacia: { nombre: 'Parafarmacia',          svg: SVG_CAT.parafarmacia, color: '#C0177A' },
+    veterinario:  { nombre: 'Will 🐕',               svg: SVG_CAT.veterinario,  color: '#8B4513' },
+    otros:        { nombre: 'Otros',                 svg: SVG_CAT.otros,        color: '#7F8C8D' },
+  };
+
+  const ORDEN_CATEGORIAS = ['proteinas', 'hidratos', 'verdura_fruta', 'limpieza', 'parafarmacia', 'veterinario', 'otros'];
+
+  const ESTADOS_ICONO = {
+    pendiente: '⬜',
+    falta:     '🟡',
+    comprado:  '✅',
+  };
+
+  const CICLO_ESTADOS = {
+    pendiente: 'falta',
+    falta:     'comprado',
+    comprado:  'pendiente',
+  };
+
+  /* ============================================================
+     ESTADO DE LA APLICACIÓN
+  ============================================================ */
+  let lista = [];       // Array de items con { id, nombre, categoria, estado, esPersonalizado }
+  let filtroActivo = false;
+  let categoriasColapsadas = {};  // { [categoria]: boolean }
+  let hintCerrado = false;
+
+  /* ============================================================
+     PERSISTENCIA (localStorage)
+  ============================================================ */
+  function guardar() {
+    localStorage.setItem('hyrule-lista-v2', JSON.stringify(lista));
+    localStorage.setItem('hyrule-hint-cerrado', JSON.stringify(hintCerrado));
+    localStorage.setItem('hyrule-categorias-colapsadas', JSON.stringify(categoriasColapsadas));
+  }
+
+  function cargarEstado() {
+    try {
+      const savedLista = localStorage.getItem('hyrule-lista-v2');
+      if (savedLista) {
+        lista = JSON.parse(savedLista);
+      } else {
+        lista = CATALOGO_BASE.map((p, i) => ({
+          id: 'base-' + i,
+          nombre: p.nombre,
+          categoria: p.categoria,
+          estado: 'pendiente',
+          esPersonalizado: false,
+        }));
+        guardar();
+      }
+
+      const savedHint = localStorage.getItem('hyrule-hint-cerrado');
+      if (savedHint) hintCerrado = JSON.parse(savedHint);
+
+      const savedColapsadas = localStorage.getItem('hyrule-categorias-colapsadas');
+      if (savedColapsadas) categoriasColapsadas = JSON.parse(savedColapsadas);
+
+    } catch (e) {
+      // Si falla la carga, empezar desde cero
+      lista = CATALOGO_BASE.map((p, i) => ({
+        id: 'base-' + i,
+        nombre: p.nombre,
+        categoria: p.categoria,
+        estado: 'pendiente',
+        esPersonalizado: false,
+      }));
+    }
+  }
+
+  /* ============================================================
+     LÓGICA DE NEGOCIO
+  ============================================================ */
+  function ciclarEstado(id) {
+    const item = lista.find(i => i.id === id);
+    if (!item) return;
+    item.estado = CICLO_ESTADOS[item.estado];
+    guardar();
+    actualizarItem(id);
+    actualizarStats();
+    actualizarContadoresCat(item.categoria);
+    // En modo supermercado: si el item vuelve a "pendiente", ocultarlo
+    if (filtroActivo && item.estado === 'pendiente') {
+      const el = document.getElementById('item-' + id);
+      if (el) el.style.display = 'none';
+      comprobarVacioFiltro();
+    }
+  }
+
+  function eliminarItemPersonalizado(id) {
+    lista = lista.filter(i => i.id !== id);
+    guardar();
+    render();
+  }
+
+  function agregarItem(nombre, categoria) {
+    const nuevo = {
+      id: 'custom-' + Date.now(),
+      nombre: nombre.trim(),
+      categoria,
+      estado: 'falta',  // Los nuevos arrancan en "falta" por convención
+      esPersonalizado: true,
+    };
+    lista.push(nuevo);
+    guardar();
+    render();
+    // Asegurarse de que la categoría esté expandida
+    if (categoriasColapsadas[categoria]) {
+      categoriasColapsadas[categoria] = false;
+      guardar();
+    }
+    // Scroll al item nuevo
+    setTimeout(() => {
+      const el = document.getElementById('item-' + nuevo.id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  }
+
+  function resetLista() {
+    lista = lista.map(i => ({ ...i, estado: 'pendiente' }));
+    guardar();
+    filtroActivo = false;
+    render();
+  }
+
+  /* ============================================================
+     UTILS
+  ============================================================ */
+  function sanitizarTexto(texto) {
+    return texto.replace(/[<>&"']/g, '').substring(0, 100);
+  }
+
+  function obtenerItemsPorCategoria(categoria) {
+    return lista.filter(i => i.categoria === categoria);
+  }
+
+  function obtenerStats() {
+    const total    = lista.length;
+    const falta    = lista.filter(i => i.estado === 'falta').length;
+    const comprado = lista.filter(i => i.estado === 'comprado').length;
+    return { total, falta, comprado };
+  }
+
+  function obtenerStatsCat(categoria) {
+    const items = obtenerItemsPorCategoria(categoria);
+    return {
+      falta:    items.filter(i => i.estado === 'falta').length,
+      comprado: items.filter(i => i.estado === 'comprado').length,
+    };
+  }
+
+  /* ============================================================
+     RENDER COMPLETO
+  ============================================================ */
+  function render() {
+    renderHint();
+    renderBannerSupermercado();
+    renderCategorias();
+    actualizarStats();
+  }
+
+  function renderHint() {
+    const hint = document.getElementById('swipe-hint');
+    if (hint) hint.style.display = hintCerrado ? 'none' : 'flex';
+  }
+
+  function renderBannerSupermercado() {
+    const banner = document.getElementById('banner-supermercado');
+    if (banner) banner.classList.toggle('visible', filtroActivo);
+    const btnFiltro = document.getElementById('btn-filtro');
+    if (btnFiltro) btnFiltro.classList.toggle('active', filtroActivo);
+  }
+
+  function renderCategorias() {
+    const container = document.getElementById('categorias-container');
+    const emptyState = document.getElementById('empty-state');
+
+    let html = '';
+    let algunVisible = false;
+
+    for (const cat of ORDEN_CATEGORIAS) {
+      const config = CATEGORIAS[cat];
+      const items = obtenerItemsPorCategoria(cat);
+      const itemsFiltrados = filtroActivo ? items.filter(i => i.estado !== 'pendiente') : items;
+
+      if (filtroActivo && itemsFiltrados.length === 0) continue;
+      algunVisible = true;
+
+      const colapsada = categoriasColapsadas[cat] || false;
+      const stats = obtenerStatsCat(cat);
+      const maxHeight = itemsFiltrados.length * 60 + 10;
+
+      html += `
+        <div class="categoria-section ${colapsada ? 'collapsed' : ''}" id="cat-${cat}" data-cat="${cat}">
+          <div class="categoria-header"
+               style="background: linear-gradient(135deg, ${config.color}CC, ${config.color}88);"
+               onclick="toggleCategoria('${cat}')">
+            <div class="categoria-header-left">
+              <span class="categoria-icono" style="width:28px;height:28px;display:inline-flex;align-items:center;">${config.svg}</span>
+              <span class="categoria-nombre">${config.nombre}</span>
+            </div>
+            <div class="categoria-contadores">
+              ${stats.falta > 0    ? `<span class="cat-count cat-count-falta">🟡 ${stats.falta}</span>` : ''}
+              ${stats.comprado > 0 ? `<span class="cat-count cat-count-comprado">✅ ${stats.comprado}</span>` : ''}
+            </div>
+            <span class="categoria-chevron">▼</span>
+          </div>
+          <div class="categoria-lista" id="lista-${cat}" style="max-height: ${colapsada ? 0 : maxHeight + 'px'}">
+            ${itemsFiltrados.map(item => renderItemHTML(item)).join('')}
+          </div>
+        </div>`;
+    }
+
+    container.innerHTML = html;
+
+    // Mostrar/ocultar empty state
+    if (filtroActivo && !algunVisible) {
+      emptyState.style.display = 'block';
+    } else {
+      emptyState.style.display = 'none';
+    }
+
+    // Adjuntar eventos de swipe
+    adjuntarEventosSwipe();
+  }
+
+  function renderItemHTML(item) {
+    const badgeNuevo = item.esPersonalizado
+      ? '<span class="badge-nuevo">NUEVO</span>'
+      : '';
+    const btnEliminar = item.esPersonalizado
+      ? `<button class="btn-eliminar-item" onclick="event.stopPropagation(); pedirEliminar('${item.id}')" title="Eliminar">🗑️</button>`
+      : '';
+
+    const svgProd = iconoProducto(item.nombre);
+
+    return `
+      <div class="producto-item estado-${item.estado}"
+           id="item-${item.id}"
+           data-id="${item.id}"
+           onclick="ciclarEstado('${item.id}')">
+        <div class="estado-franja"></div>
+        <div class="prod-icono-wrap">${svgProd}</div>
+        <div class="producto-nombre">${escapeHtml(item.nombre)}</div>
+        ${badgeNuevo}
+        <div class="estado-icono-mini">${ESTADOS_ICONO[item.estado]}</div>
+        ${btnEliminar}
+      </div>`;
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ============================================================
+     UPDATES PARCIALES (sin re-render completo)
+  ============================================================ */
+  function actualizarItem(id) {
+    const item = lista.find(i => i.id === id);
+    if (!item) return;
+    const el = document.getElementById('item-' + id);
+    if (!el) return;
+
+    // Actualizar clase de estado
+    el.className = `producto-item estado-${item.estado}`;
+
+    // Actualizar icono de estado
+    const iconoEl = el.querySelector('.estado-icono-mini');
+    if (iconoEl) iconoEl.textContent = ESTADOS_ICONO[item.estado];
+
+    // Animación flash
+    el.classList.add('animating');
+    setTimeout(() => el.classList.remove('animating'), 200);
+  }
+
+  function actualizarStats() {
+    const { total, falta, comprado } = obtenerStats();
+    const elFalta    = document.getElementById('stat-falta');
+    const elComprado = document.getElementById('stat-comprado');
+    const elTotal    = document.getElementById('stat-total');
+    if (elFalta)    elFalta.textContent    = falta;
+    if (elComprado) elComprado.textContent = comprado;
+    if (elTotal)    elTotal.textContent    = total;
+  }
+
+  function actualizarContadoresCat(categoria) {
+    const stats = obtenerStatsCat(categoria);
+    const catEl = document.getElementById('cat-' + categoria);
+    if (!catEl) return;
+    const contadores = catEl.querySelector('.categoria-contadores');
+    if (!contadores) return;
+    contadores.innerHTML = `
+      ${stats.falta > 0    ? `<span class="cat-count cat-count-falta">🟡 ${stats.falta}</span>` : ''}
+      ${stats.comprado > 0 ? `<span class="cat-count cat-count-comprado">✅ ${stats.comprado}</span>` : ''}
+    `;
+  }
+
+  function comprobarVacioFiltro() {
+    const container = document.getElementById('categorias-container');
+    const emptyState = document.getElementById('empty-state');
+    if (!filtroActivo) return;
+    // Ver si hay algún item visible
+    const itemsVisibles = container.querySelectorAll('.producto-item:not([style*="display: none"])');
+    emptyState.style.display = itemsVisibles.length === 0 ? 'block' : 'none';
+  }
+
+  /* ============================================================
+     INTERACCIÓN: CATEGORÍAS
+  ============================================================ */
+  function toggleCategoria(cat) {
+    categoriasColapsadas[cat] = !categoriasColapsadas[cat];
+    guardar();
+
+    const catEl = document.getElementById('cat-' + cat);
+    const listaEl = document.getElementById('lista-' + cat);
+
+    catEl.classList.toggle('collapsed', categoriasColapsadas[cat]);
+
+    if (categoriasColapsadas[cat]) {
+      listaEl.style.maxHeight = '0px';
+    } else {
+      const items = obtenerItemsPorCategoria(cat);
+      const itemsFiltrados = filtroActivo ? items.filter(i => i.estado !== 'pendiente') : items;
+      listaEl.style.maxHeight = (itemsFiltrados.length * 60 + 10) + 'px';
+    }
+  }
+
+  let todasColapsadas = false;
+  function toggleTodasCategorias() {
+    todasColapsadas = !todasColapsadas;
+    for (const cat of ORDEN_CATEGORIAS) {
+      categoriasColapsadas[cat] = todasColapsadas;
+    }
+    guardar();
+    render();
+  }
+
+  /* ============================================================
+     INTERACCIÓN: FILTRO
+  ============================================================ */
+  function toggleFiltro() {
+    filtroActivo = !filtroActivo;
+    render();
+  }
+
+  /* ============================================================
+     INTERACCIÓN: HINT
+  ============================================================ */
+  function cerrarHint() {
+    hintCerrado = true;
+    guardar();
+    const hint = document.getElementById('swipe-hint');
+    if (hint) hint.style.display = 'none';
+  }
+
+  /* ============================================================
+     MODALES
+  ============================================================ */
+  function abrirModalAnadir() {
+    const modal = document.getElementById('modal-anadir');
+    modal.classList.add('visible');
+    setTimeout(() => {
+      const input = document.getElementById('input-nombre');
+      if (input) input.focus();
+    }, 300);
+  }
+
+  function cerrarModalAnadir() {
+    const modal = document.getElementById('modal-anadir');
+    modal.classList.remove('visible');
+    document.getElementById('input-nombre').value = '';
+  }
+
+  function confirmarAnadir() {
+    const inputEl = document.getElementById('input-nombre');
+    const selectEl = document.getElementById('select-categoria');
+    const nombre = sanitizarTexto(inputEl.value.trim());
+    const categoria = selectEl.value;
+
+    if (!nombre) {
+      inputEl.focus();
+      inputEl.style.borderColor = 'var(--accent-red)';
+      setTimeout(() => inputEl.style.borderColor = '', 1000);
+      return;
+    }
+
+    cerrarModalAnadir();
+    agregarItem(nombre, categoria);
+  }
+
+  function abrirModalReset() {
+    const modal = document.getElementById('modal-reset');
+    modal.classList.add('visible');
+  }
+
+  function cerrarModalReset() {
+    const modal = document.getElementById('modal-reset');
+    modal.classList.remove('visible');
+  }
+
+  function confirmarReset() {
+    cerrarModalReset();
+    // Animación cofre
+    const cofre = document.getElementById('cofre-icon');
+    if (cofre) {
+      cofre.textContent = '📦';
+      cofre.classList.add('animating-cofre');
+      setTimeout(() => {
+        cofre.textContent = '🎁';
+        cofre.classList.remove('animating-cofre');
+      }, 700);
+    }
+    resetLista();
+  }
+
+  function pedirEliminar(id) {
+    const item = lista.find(i => i.id === id);
+    if (!item) return;
+    if (confirm(`¿Eliminar "${item.nombre}" de la lista?`)) {
+      eliminarItemPersonalizado(id);
+    }
+  }
+
+  // Cerrar modales al tocar el overlay
+  document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('visible');
+      }
+    });
+  });
+
+  // Enter en input de añadir
+  document.getElementById('input-nombre').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') confirmarAnadir();
+  });
+
+  /* ============================================================
+     SWIPE SUPPORT
+  ============================================================ */
+  function adjuntarEventosSwipe() {
+    const container = document.getElementById('categorias-container');
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let targetId = null;
+    let isSwipe = false;
+
+    container.addEventListener('touchstart', function(e) {
+      const item = e.target.closest('.producto-item');
+      if (!item) return;
+      targetId = item.dataset.id;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      isSwipe = false;
+    }, { passive: true });
+
+    container.addEventListener('touchmove', function(e) {
+      if (!targetId) return;
+      const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
+      const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
+      if (deltaX > 10 && deltaX > deltaY) isSwipe = true;
+    }, { passive: true });
+
+    container.addEventListener('touchend', function(e) {
+      if (!targetId || !isSwipe) { targetId = null; return; }
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(deltaX) > 60) {
+        const item = lista.find(i => i.id === targetId);
+        if (item) {
+          if (deltaX > 0) {
+            // Swipe derecho → comprado directo
+            if (item.estado !== 'comprado') {
+              item.estado = 'comprado';
+              guardar();
+              actualizarItem(targetId);
+              actualizarStats();
+              actualizarContadoresCat(item.categoria);
+            }
+          } else {
+            // Swipe izquierdo → pendiente directo
+            if (item.estado !== 'pendiente') {
+              item.estado = 'pendiente';
+              guardar();
+              actualizarItem(targetId);
+              actualizarStats();
+              actualizarContadoresCat(item.categoria);
+              // En modo supermercado, ocultar items que vuelven a pendiente
+              if (filtroActivo) {
+                const el = document.getElementById('item-' + targetId);
+                if (el) el.style.display = 'none';
+                comprobarVacioFiltro();
+              }
+            }
+          }
+        }
+        e.preventDefault();
+      }
+      targetId = null;
+      isSwipe = false;
+    }, { passive: false });
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  cargarEstado();
+  render();
+</script>
+</body>
+</html>
